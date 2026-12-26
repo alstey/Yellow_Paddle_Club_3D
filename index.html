@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yellow Paddle Club — 3D-модель</title>
+<title>Yellow Padel Club — 3D-модель</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -67,7 +67,7 @@ td:first-child{color:var(--muted);width:42%;padding-right:8px}
   <div class="hint" id="hint">ЛКМ — обертати · ПКМ — зсув · коліщатко — масштаб · клік — елемент, ще раз — наступний під курсором · подвійний клік — центр на деталі</div>
  </div>
  <aside>
-  <div><h1>Yellow Paddle Club</h1><div class="sub">3D-модель падел-клубу: сталевий каркас із болтами, фундаменти, плита підлоги, панелі та існуюча будівля поруч. Розміри в міліметрах.</div></div>
+  <div><h1>Yellow Padel Club</h1><div class="sub">3D-модель падел-клубу: сталевий каркас із болтами, фундаменти, плита підлоги, панелі та існуюча будівля поруч. Розміри в міліметрах.</div></div>
   <section><h2>Шари</h2><div class="legend" id="layers"></div>
    <div class="clip"><label for="opP"><span>Непрозорість панелей та існуючої будівлі</span><span id="opV">100 %</span></label><input type="range" id="opP" min="10" max="100" value="100"></div></section>
   <section><h2>Вид і розріз</h2>
@@ -1392,7 +1392,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&M.on){if(M.a)M.a=null;else m
 
 function loop(){requestAnimationFrame(loop);ctl.update();nearFollow();mFrame();renderer.render(scene,cam);}
 // --- самооновлення: раз на хвилину звіряємо version.txt; якщо на сайті новіша версія - перезавантажуємо з тим самим видом
-const VER=1798323053,KEY='ypc3d-state',TRY='ypc3d-try';let busy=0;
+const VER=1798323695,KEY='ypc3d-state',TRY='ypc3d-try';let busy=0;
 for(const t of ['pointerdown','pointermove','wheel','keydown','touchmove','input'])addEventListener(t,e=>{if(t!=='pointermove'||e.buttons)busy=Date.now();},{capture:true,passive:true});
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const FLD=['k0','k1','k2','k3','kh','opP'],CHK=['edges','axes'];
