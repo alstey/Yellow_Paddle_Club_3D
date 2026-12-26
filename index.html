@@ -1375,7 +1375,23 @@ document.getElementById('mClr').onclick=mClear;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&M.on){if(M.a)M.a=null;else mBtn.click();}});
 
 function loop(){requestAnimationFrame(loop);ctl.update();nearFollow();mFrame();renderer.render(scene,cam);}
-resize();view([-1,-1.2,.75]);loop();
+// --- самооновлення: раз на хвилину звіряємо version.txt; якщо на сайті новіша версія - перезавантажуємо з тим самим видом
+const VER=1798319359,KEY='ypc3d-state',TRY='ypc3d-try';let busy=0;
+for(const t of ['pointerdown','pointermove','wheel','keydown','touchmove','input'])addEventListener(t,e=>{if(t!=='pointermove'||e.buttons)busy=Date.now();},{capture:true,passive:true});
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const FLD=['k0','k1','k2','k3','kh','opP'],CHK=['edges','axes'];
+function saveState(){const q=v=>v.clone().add(O).toArray();return ss.set(KEY,JSON.stringify({c:q(cam.position),t:q(ctl.target),o:cam===ocam?[ocam.userData.h,ocam.zoom]:0,l:Object.fromEntries(LAYERS.map(L=>[L.id,L.on])),f:FLD.map(i=>$(i).value),k:CHK.map(i=>$(i).checked),b:$('bTitle').textContent,m:M.meas.map(m=>[q(m.a),q(m.b)])}));}
+function restoreView(s){const v=a=>new THREE.Vector3(...a).sub(O);for(const L of LAYERS)if(L.id in s.l&&s.l[L.id]!==L.on)$('cb-'+L.id).click();
+ if(s.o){setProj(true);ocam.userData.h=s.o[0];ocam.zoom=s.o[1];orthoFrame();}cam.position.copy(v(s.c));ctl.target.copy(v(s.t));ctl.update();$('bTitle').textContent=s.b;}
+function restoreRest(s){const v=a=>new THREE.Vector3(...a).sub(O);FLD.forEach((id,i)=>{$(id).value=s.f[i];$(id).dispatchEvent(new Event('input',{bubbles:true}));});
+ CHK.forEach((id,i)=>{if($(id).checked!==s.k[i])$(id).click();});for(const [a,b] of s.m)mAdd({p:v(a),t:'v'},{p:v(b),t:'v'});}
+async function checkVer(){if(document.hidden||Date.now()-busy<4000)return;
+ try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=+(await r.text()).trim();if(!(n>VER))return;
+  const [w,at]=(ss.get(TRY)||'0 0').split(' ').map(Number);if(w===n&&Date.now()-at<120000)return;   // той самий випуск уже пробували - чекаємо, поки сайт віддасть новий файл
+  if(!ss.set(TRY,n+' '+Date.now())||!saveState())return;location.replace(location.pathname+'?v='+n);}catch(e){}}
+if(location.search)history.replaceState(null,'',location.pathname);
+let ST=null;try{ST=JSON.parse(ss.get(KEY));}catch(e){}ss.del(KEY);
+resize();view([-1,-1.2,.75]);if(ST)try{restoreView(ST);}catch(e){console.error(e);ST=null;}loop();
 (async()=>{const bad=[];let n=0;
  for(const L of LAYERS){try{
    const el=$('d-'+L.id),b=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0));el.remove();
@@ -1383,6 +1399,8 @@ resize();view([-1,-1.2,.75]);loop();
    build(L,J);loadEl.textContent=`Завантаження моделі… ${++n} / ${LAYERS.length}`;await new Promise(r=>setTimeout(r));
   }catch(e){console.error(L.id,e);bad.push(L.title);$('m-'+L.id).textContent='помилка';}}
  if(bad.length)loadEl.textContent='Не завантажено: '+bad.join(', ')+'. Оновіть сторінку.';else loadEl.remove();
+ if(ST)try{restoreRest(ST);}catch(e){console.error(e);}
+ if(VER&&location.protocol!=='file:'){checkVer();setInterval(checkVer,60000);document.addEventListener('visibilitychange',checkVer);}
 })();
 }
 </script>
