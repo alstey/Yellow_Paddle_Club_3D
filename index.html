@@ -59,7 +59,7 @@ td:first-child{color:var(--muted);width:42%;padding-right:8px}
 <div class="app">
  <div class="view">
   <canvas id="c" tabindex="0" aria-label="3D-модель падел-клубу"></canvas>
-  <div class="badge"><span id="bTitle">Загальний вид</span></div>
+  <div class="badge"><span id="bTitle">Каркас, корти й існуюча будівля</span></div>
   <div class="tools"><button id="pAll">Уся будівля</button><button id="pFrame">Каркас без панелей</button><button id="mOn">Лінійка</button><button id="mClr">Очистити розміри</button></div>
   <button id="fitAll" title="Повернути в кадр усю модель">Показати все</button>
   <div id="load">Завантаження моделі…</div>
@@ -1168,8 +1168,8 @@ const LAYERS=[{id:'columns',title:"Колони й стійки",sw:'#6f8fb5',on
  {id:'hardware',title:"Гайки, шайби, анкери",sw:'#6b7078',on:true,noEdge:true},
  {id:'found',title:"Фундаменти",sw:'#a39c8e',on:true},
  {id:'slab',title:"Плита підлоги",sw:'#c3c2bb',on:true},
- {id:'walls',title:"Стінові панелі",sw:'#e6e8ea',on:true,skin:true},
- {id:'roof',title:"Покрівельні панелі",sw:'#8a96a3',on:true,skin:true},
+ {id:'walls',title:"Стінові панелі",sw:'#e6e8ea',on:false,skin:true},
+ {id:'roof',title:"Покрівельні панелі",sw:'#8a96a3',on:false,skin:true},
  {id:'exist',title:"Існуюча будівля поруч",sw:'#cdbda6',on:true,skin:true},
  {id:'courts',title:"Корти",sw:'#3a383a',on:true},
  {id:'fence',title:"Огородження й сітки кортів",sw:'#1b1b1e',on:true},
@@ -1239,7 +1239,7 @@ function decor(L){const tex=new THREE.TextureLoader().load($('decor').textConten
   const X=[x1,x0,x0,x1,x0,x1],Z=[z0,z0,z1,z0,z1,z1],U=[0,1,1,0,1,0],V=[0,0,1,0,1,1],P=[],T=[];for(let i=0;i<6;i++){P.push(X[i]-O.x,y-O.y,Z[i]);T.push(U[i],V[i]);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.computeVertexNormals();
   const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({...m,side:THREE.DoubleSide,clippingPlanes:CL}));mesh.userData={L,objs:[{n,i:{'Габарит, мм':(x1-x0)+' × '+(z1-z0)}}],starts:[0,2],est:[0,0],ln:null};L.group.add(mesh);pickables.push(mesh);}}
-$('layers').innerHTML=LAYERS.map(L=>`<span class="sw" style="background:${L.sw}"></span><label><input type="checkbox" id="cb-${L.id}" checked> ${esc(L.title)}</label><span class="num" id="m-${L.id}">…</span>`).join('');
+$('layers').innerHTML=LAYERS.map(L=>`<span class="sw" style="background:${L.sw}"></span><label><input type="checkbox" id="cb-${L.id}" ${L.on?"checked":""}> ${esc(L.title)}</label><span class="num" id="m-${L.id}">…</span>`).join('');
 for(const L of LAYERS)$('cb-'+L.id).onchange=e=>{L.on=e.target.checked;if(L.group)L.group.visible=L.on;};
 $('opP').oninput=e=>{const v=e.target.value/100;$('opV').textContent=e.target.value+' %';for(const L of LAYERS)if(L.skin)L.mats?.forEach((m,i)=>{const glass=i>0;m.transparent=glass||v<1;m.opacity=glass?Math.min(.45,v):v;m.depthWrite=!glass&&v>=1;m.needsUpdate=true;});};
 $('edges').onchange=e=>LAYERS.forEach(L=>L.edges?.forEach(x=>x.visible=e.target.checked));
